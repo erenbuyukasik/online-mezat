@@ -1,0 +1,16 @@
+# Derleme çıktıları
+bin/
+obj/
+.vs/
+*.user
+
+# Kullanıcıların yüklediği fotoğraflar
+MezatWeb/yuklenen/
+
+# Ders belgeleri ve rapor (öğrenci numaraları içerir)
+*.docx
+*.pdf
+Konumuz.png
+
+# Kişisel araç ayarları
+.claude/

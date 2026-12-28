@@ -1,0 +1,61 @@
+@model ModeratorPaneli
+@{ ViewData["Title"] = "Moderatör paneli"; }
+<h1>Moderatör paneli</h1>
+
+<section class="liste">
+    <h2>Onay bekleyen ilanlar <span class="sayi">(@Model.Bekleyenler.Count)</span></h2>
+    @if (Model.Bekleyenler.Count == 0)
+    {
+        <p class="bos">Onay bekleyen ilan yok.</p>
+    }
+    else
+    {
+        <div class="tablo">
+            <table>
+                <thead><tr><th colspan="2">İlan</th><th>Satıcı</th><th class="sag">Başlangıç fiyatı</th><th>Gönderilme</th><th>Bitiş</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Bekleyenler)
+                {
+                    <tr>
+                        <td class="dar-sutun"><partial name="_Kucuk" model="i.KapakGorseli" /></td>
+                        <td><b><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@i.IlanId">@i.Baslik</a></b><small>@i.KategoriAdi</small></td>
+                        <td>@i.Satici</td>
+                        <td class="sag">@i.GuncelFiyat.Tl()</td>
+                        <td>@i.OlusturmaTarihi.Tarih()</td>
+                        <td>@i.BitisTarihi.Tarih()</td>
+                        <td class="islemler"><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@i.IlanId">İncele</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="liste">
+    <h2>Son kararlarınız</h2>
+    @if (Model.SonKararlar.Count == 0)
+    {
+        <p class="bos">Henüz bir ilan için karar vermediniz.</p>
+    }
+    else
+    {
+        <div class="tablo">
+            <table>
+                <thead><tr><th colspan="2">İlan</th><th>Satıcı</th><th>Şu anki durum</th><th>Karar</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.SonKararlar)
+                {
+                    <tr>
+                        <td class="dar-sutun"><partial name="_Kucuk" model="i.KapakGorseli" /></td>
+                        <td><b><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@i.IlanId">@i.Baslik</a></b><small>@(i.RedNedeni ?? i.KategoriAdi)</small></td>
+                        <td>@i.Satici</td>
+                        <td><partial name="_Durum" model="i.Durum" /></td>
+                        <td>@i.KararTarihi!.Value.Tarih()</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

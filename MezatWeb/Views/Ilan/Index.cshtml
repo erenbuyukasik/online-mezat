@@ -1,0 +1,71 @@
+@model IlanArama
+@{
+    var f = Model.Filtre;
+    var durumlar = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Moderator)
+        ? IlanFiltresi.YetkiliDurumlari : IlanFiltresi.Durumlar;
+    ViewData["Title"] = "Mezatlar";
+}
+@if (User.IsInRole(Roller.Admin))
+{
+    <partial name="_AdminMenu" />
+}
+<h1>@durumlar.First(d => d.Deger == f.Durum).Ad</h1>
+
+<form method="get" class="suzgec" data-otomatik>
+    <div class="suzgec-ara">
+        <label for="Ara">Ürün ara</label>
+        <input type="search" id="Ara" name="Ara" value="@f.Ara" class="form-control" placeholder="Saat, plak, tablo" />
+    </div>
+    <div>
+        <label for="Kategori">Kategori</label>
+        <select id="Kategori" name="Kategori" class="form-select">
+            <option value="">Hepsi</option>
+            @foreach (var k in Model.Kategoriler)
+            {
+                <option value="@k.KategoriId" selected="@(k.KategoriId == f.Kategori)">@(k.UstKategoriId is null ? "" : "\u00a0\u00a0\u00a0")@k.KategoriAdi</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="Durum">Durum</label>
+        <select id="Durum" name="Durum" class="form-select">
+            @foreach (var (deger, ad) in durumlar)
+            {
+                <option value="@deger" selected="@(deger == f.Durum)">@ad</option>
+            }
+        </select>
+    </div>
+    <div class="suzgec-fiyat">
+        <label for="EnAz">Fiyat (TL)</label>
+        <div>
+            <input id="EnAz" name="EnAz" value="@f.EnAz" class="form-control" inputmode="decimal" placeholder="En az" pattern="@Bicim.TutarDeseni" title="@Bicim.TutarHatasi" />
+            <input name="EnCok" value="@f.EnCok" class="form-control" inputmode="decimal" placeholder="En çok" aria-label="En çok fiyat" pattern="@Bicim.TutarDeseni" title="@Bicim.TutarHatasi" />
+        </div>
+    </div>
+    <div>
+        <label for="Sirala">Sıralama</label>
+        <select id="Sirala" name="Sirala" class="form-select">
+            @foreach (var (deger, ad) in IlanFiltresi.Siralamalar)
+            {
+                <option value="@deger" selected="@(deger == f.Sirala)">@ad</option>
+            }
+        </select>
+    </div>
+    <button class="dugme dugme-koyu">Ara</button>
+</form>
+
+<p class="soluk sonuc-sayisi">@Model.Sonuc.Toplam ilan bulundu</p>
+@if (Model.Sonuc.Ogeler.Count == 0)
+{
+    <p class="bos">Bu aramaya uyan ilan yok. <a asp-action="Index">Filtreleri temizleyin</a></p>
+}
+else
+{
+    <div class="vitrin vitrin-esit">
+        @foreach (var i in Model.Sonuc.Ogeler)
+        {
+            <partial name="_IlanKarti" model="i" />
+        }
+    </div>
+}
+<partial name="_Sayfalar" model="Model.Sonuc" />

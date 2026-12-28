@@ -1,0 +1,67 @@
+@{
+    var seffaf = ViewData["SeffafUst"] is true;   // menü, sayfanın tepesindeki görselin üstüne biner
+    var tamEkran = ViewData["TamEkran"] is true;  // sayfa kendi bantlarını kenardan kenara çizer
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mezat</title>
+    <link rel="icon" href="~/img/logo.svg" type="image/svg+xml" />
+    <link rel="preload" href="~/fonts/bodoni-moda-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="ust @(seffaf ? "ust-seffaf" : "")">
+        <nav class="sar ust-ic">
+            <div class="ust-sol">
+                <a asp-controller="Ilan" asp-action="Index">Mezatlar</a>
+                <a href="/#satislar">Son satışlar</a>
+            </div>
+            <a class="marka" asp-controller="Home" asp-action="Index">Mezat</a>
+            <div class="ust-sag">
+                <a class="ust-dar" asp-controller="Ilan" asp-action="Index">Ara</a>
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
+                    <a class="ust-kisi" asp-controller="Hesap" asp-action="Profil" title="Bilgilerim">@User.Identity.Name, @rol</a>
+                    <a asp-controller="@Roller.Paneli(rol)" asp-action="Index">Panelim</a>
+                    <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                        <button class="link">Çıkış yap</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+                    <a class="ust-uye" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="@(tamEkran ? "" : "sar ic-sayfa")">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="bildirim" role="status">@mesaj</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="uyari" role="alert">@hata</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="alt">
+        <div class="sar alt-ic">
+            <span class="marka">Mezat</span>
+            <p>Online Mezat Yönetim Sistemi, BMT-311 dönem projesi<br />@if (User.Identity!.IsAuthenticated) {<a asp-controller="Hesap" asp-action="Profil">Bilgilerim</a><text>, </text>}<a asp-controller="Home" asp-action="Kaynaklar">Fotoğraf kaynakları</a></p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

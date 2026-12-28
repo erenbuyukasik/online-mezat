@@ -1,0 +1,26 @@
+@model KullaniciBilgileri
+<div class="col-sm-6">
+    <label asp-for="Ad"></label>
+    <input asp-for="Ad" class="form-control" autocomplete="given-name" />
+    <span asp-validation-for="Ad" class="hata"></span>
+</div>
+<div class="col-sm-6">
+    <label asp-for="Soyad"></label>
+    <input asp-for="Soyad" class="form-control" autocomplete="family-name" />
+    <span asp-validation-for="Soyad" class="hata"></span>
+</div>
+<div class="col-sm-6">
+    <label asp-for="KullaniciAdi"></label>
+    <input asp-for="KullaniciAdi" class="form-control" autocomplete="username" />
+    <span asp-validation-for="KullaniciAdi" class="hata"></span>
+</div>
+<div class="col-sm-6">
+    <label asp-for="Telefon"></label>
+    <input asp-for="Telefon" type="tel" class="form-control" autocomplete="tel" />
+    <span asp-validation-for="Telefon" class="hata"></span>
+</div>
+<div class="col-12">
+    <label asp-for="Eposta"></label>
+    <input asp-for="Eposta" type="email" class="form-control" autocomplete="email" />
+    <span asp-validation-for="Eposta" class="hata"></span>
+</div>

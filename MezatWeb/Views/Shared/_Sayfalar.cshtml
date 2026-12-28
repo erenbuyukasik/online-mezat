@@ -1,0 +1,17 @@
+@model ISayfali
+@* Diğer filtreler korunur, yalnızca sayfa numarası değişir. *@
+@if (Model.SayfaSayisi > 1)
+{
+    var filtre = Context.Request.Query.Where(q => q.Key != "Sayfa").ToDictionary(q => q.Key, q => q.Value.ToString());
+    <nav class="sayfalar" aria-label="Sayfalar">
+        @if (Model.Sayfa > 1)
+        {
+            <a asp-all-route-data="filtre" asp-route-Sayfa="@(Model.Sayfa - 1)" rel="prev">Önceki</a>
+        }
+        <span>@Model.Sayfa / @Model.SayfaSayisi</span>
+        @if (Model.Sayfa < Model.SayfaSayisi)
+        {
+            <a asp-all-route-data="filtre" asp-route-Sayfa="@(Model.Sayfa + 1)" rel="next">Sonraki</a>
+        }
+    </nav>
+}

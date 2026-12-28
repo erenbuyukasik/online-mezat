@@ -1,0 +1,23 @@
+@model IlanOzeti
+<article class="parca">
+    <div class="parca-gorsel">
+        @if (Model.KapakGorseli is not null)
+        {
+            <img src="@Model.KapakGorseli" alt="" loading="lazy" />
+        }
+        @if (Model.Durum == "aktif")
+        {
+            <span class="parca-sure" data-bitis="@Model.BitisTarihi.Iso()">@Model.BitisTarihi.Tarih()</span>
+        }
+        else
+        {
+            <span class="parca-sure"><partial name="_Durum" model="Model.Durum" /></span>
+        }
+    </div>
+    <div class="parca-yazi">
+        <h3><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@Model.IlanId">@Model.Baslik</a></h3>
+        <p class="parca-fiyat">@Model.GuncelFiyat.Tl()</p>
+        <p class="soluk">@Model.KategoriAdi</p>
+        <p class="soluk">@(Model.TeklifSayisi == 0 ? "Teklif yok" : $"{Model.TeklifSayisi} teklif")</p>
+    </div>
+</article>

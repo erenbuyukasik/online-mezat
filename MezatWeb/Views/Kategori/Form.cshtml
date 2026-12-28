@@ -1,0 +1,39 @@
+@model KategoriFormu
+@{
+    ViewData["Title"] = Model.KategoriId == 0 ? "Kategori ekle" : "Kategoriyi düzenle";
+    var ustler = (List<Kategori>)ViewBag.Ustler;
+}
+<partial name="_AdminMenu" />
+<div class="form-sayfa">
+    <h1>@ViewData["Title"]</h1>
+    <div asp-validation-summary="ModelOnly" class="uyari"></div>
+    <form method="post" class="row g-4">
+        <div class="col-sm-6">
+            <label asp-for="KategoriAdi"></label>
+            <input asp-for="KategoriAdi" class="form-control" />
+            <span asp-validation-for="KategoriAdi" class="hata"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="UstKategoriId"></label>
+            <select asp-for="UstKategoriId" asp-items="@(new SelectList(ustler, "KategoriId", "KategoriAdi"))" class="form-select">
+                <option value="">Yok, ana kategori olsun</option>
+            </select>
+            <span asp-validation-for="UstKategoriId" class="hata"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Aciklama"></label>
+            <input asp-for="Aciklama" class="form-control" />
+            <span asp-validation-for="Aciklama" class="hata"></span>
+        </div>
+        <div class="col-12 form-check">
+            <input asp-for="Aktif" class="form-check-input" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+            <small class="soluk">Kapalı kategoride yeni ilan açılamaz, eski ilanlar kalır.</small>
+        </div>
+        <div class="col-12 form-dugme">
+            <button class="dugme dugme-koyu">Kaydet</button>
+            <a class="dugme dugme-ince" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,3 @@
+@model string
+@{ var (ad, sinif) = Bicim.Durum(Model); }
+<span class="durum @sinif">@ad</span>

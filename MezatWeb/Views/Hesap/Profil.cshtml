@@ -1,0 +1,25 @@
+@model ProfilFormu
+@{ ViewData["Title"] = "Bilgilerim"; }
+<div class="form-sayfa">
+    <h1>Bilgilerim</h1>
+    <form asp-action="Profil" method="post" class="row g-4">
+        <partial name="_KullaniciAlanlari" model="Model" />
+        <div class="col-sm-6">
+            <label asp-for="YeniSifre"></label>
+            <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="YeniSifre" class="hata"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="YeniSifreTekrar"></label>
+            <input asp-for="YeniSifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="YeniSifreTekrar" class="hata"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="MevcutSifre"></label>
+            <input asp-for="MevcutSifre" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="MevcutSifre" class="hata"></span>
+        </div>
+        <div class="col-12"><button class="dugme dugme-koyu">Kaydet</button></div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

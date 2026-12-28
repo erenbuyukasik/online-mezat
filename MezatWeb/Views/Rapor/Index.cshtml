@@ -1,0 +1,133 @@
+@using System.Globalization
+@model RaporSayfasi
+@{
+    ViewData["Title"] = "Raporlar";
+    var tr = new CultureInfo("tr-TR");
+    var enIyiAy = Model.Aylar.MaxBy(a => a.ToplamCiro)!;
+    var eksen = new Eksen(enIyiAy.ToplamCiro);
+    var enCokCiro = Model.Kategoriler.Select(k => k.ToplamCiro).DefaultIfEmpty().Max();
+    var enCokTeklif = Model.CokTeklifAlanlar.Select(t => t.TeklifSayisi).DefaultIfEmpty().Max();
+    // Çubuk uzunluğu: 0 ile 1 arası oran, CSS'in okuduğu biçimde.
+    string Oran(decimal deger, decimal tam) => (tam == 0 ? 0 : deger / tam).ToString("0.####", CultureInfo.InvariantCulture);
+}
+<partial name="_AdminMenu" />
+<header class="sayfa-baslik">
+    <h1>Raporlar</h1>
+    <button type="button" class="dugme dugme-ince" data-yazdir>Yazdır ya da PDF kaydet</button>
+</header>
+<p class="soluk yazdirma-tarihi">@DateTime.UtcNow.Tarih() itibarıyla</p>
+
+<dl class="ozet">
+    <div><dt>Toplam ciro</dt><dd>@Model.Ozet.Ciro.Tl()</dd></div>
+    <div><dt>Satış</dt><dd>@Model.Ozet.Satis</dd></div>
+    <div><dt>Ortalama satış</dt><dd>@Model.Ozet.Ortalama.Tl()</dd></div>
+    <div><dt>Satışla biten mezat</dt><dd>%@Model.Ozet.SatisOrani</dd></div>
+</dl>
+
+<section class="liste">
+    <header class="rapor-baslik">
+        <h2>Son 12 ayın satışları</h2>
+        <a asp-action="Aylik">Excel için indir</a>
+    </header>
+    @if (enIyiAy.SatisSayisi == 0)
+    {
+        <p class="bos">Son 12 ayda satış yok.</p>
+    }
+    else
+    {
+        <div class="rapor-ay">
+            <figure class="grafik">
+                <figcaption class="soluk">Aylık ciro (TL)</figcaption>
+                <div class="grafik-alan">
+                    @foreach (var b in eksen.Basamaklar)
+                    {
+                        <span class="grafik-cizgi" style="--oran: @Oran(b, eksen.Tepe)">@eksen.Yaz(b)</span>
+                    }
+                    <ol>
+                        @foreach (var a in Model.Aylar)
+                        {
+                            <li tabindex="0">
+                                <span class="sutun" style="--oran: @Oran(a.ToplamCiro, eksen.Tepe)">
+                                    @if (a == enIyiAy)
+                                    {
+                                        <span class="sutun-deger">@a.ToplamCiro.ToString("N0", tr)</span>
+                                    }
+                                </span>
+                                <span class="ay">@a.Ay.ToString("MMM", tr)</span>
+                                <span class="ipucu"><b>@a.ToplamCiro.Tl()</b>@a.Ay.ToString("MMMM yyyy", tr), @a.SatisSayisi satış</span>
+                            </li>
+                        }
+                    </ol>
+                </div>
+            </figure>
+            <div class="tablo">
+                <table>
+                    <thead><tr><th>Ay</th><th class="sag">Satış</th><th class="sag">Ciro</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.Aylar.Where(a => a.SatisSayisi > 0).Reverse())
+                    {
+                        <tr><td>@a.Ay.ToString("MMMM yyyy", tr)</td><td class="sag">@a.SatisSayisi</td><td class="sag">@a.ToplamCiro.Tl()</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>
+
+<section class="liste">
+    <header class="rapor-baslik">
+        <h2>Kategoriye göre satışlar</h2>
+        <a asp-action="Kategori">Excel için indir</a>
+    </header>
+    <div class="tablo">
+        <table>
+            <thead><tr><th>Kategori</th><th class="cubuk-sutun">Ciro</th><th class="sag">İlan</th><th class="sag">Satış</th><th class="sag">Ortalama satış</th></tr></thead>
+            <tbody>
+            @foreach (var k in Model.Kategoriler)
+            {
+                <tr>
+                    <td>@k.KategoriAdi<small>@k.UstKategori</small></td>
+                    <td><span class="cubuk" style="--oran: @Oran(k.ToplamCiro, enCokCiro)">@k.ToplamCiro.Tl()</span></td>
+                    <td class="sag">@k.IlanSayisi</td>
+                    <td class="sag">@k.SatisSayisi</td>
+                    <td class="sag">@(k.SatisSayisi == 0 ? "Satış yok" : k.OrtalamaSatis.Tl())</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="liste">
+    <header class="rapor-baslik">
+        <h2>En çok teklif alan ilanlar</h2>
+        <a asp-action="Teklif">Excel için indir</a>
+    </header>
+    @if (Model.CokTeklifAlanlar.Count == 0)
+    {
+        <p class="bos">Henüz teklif verilmedi.</p>
+    }
+    else
+    {
+        <div class="tablo">
+            <table>
+                <thead><tr><th>İlan</th><th class="cubuk-sutun">Teklif</th><th class="sag">Teklif veren</th><th>Durum</th><th class="sag">Başlangıç</th><th class="sag">Güncel fiyat</th><th class="sag">Artış</th></tr></thead>
+                <tbody>
+                @foreach (var t in Model.CokTeklifAlanlar)
+                {
+                    <tr>
+                        <td><b><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@t.IlanId">@t.Baslik</a></b><small>@t.KategoriAdi</small></td>
+                        <td><span class="cubuk" style="--oran: @Oran(t.TeklifSayisi, enCokTeklif)">@t.TeklifSayisi</span></td>
+                        <td class="sag">@t.TeklifVerenSayisi üye</td>
+                        <td><partial name="_Durum" model="t.Durum" /></td>
+                        <td class="sag">@t.BaslangicFiyati.Tl()</td>
+                        <td class="sag">@t.GuncelFiyat.Tl()</td>
+                        <td class="sag">%@t.ArtisYuzdesi.ToString("0.#", tr)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

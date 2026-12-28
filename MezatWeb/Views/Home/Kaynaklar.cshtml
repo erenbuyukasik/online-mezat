@@ -1,0 +1,31 @@
+@model FotografKaynagi[]
+@{ ViewData["Title"] = "Fotoğraf kaynakları"; }
+
+<h1>Fotoğraf kaynakları</h1>
+<p class="soluk">Örnek ilanlarda serbest lisanslı fotoğraflar kullanıldı. Hepsi küçültüldü, tencere fotoğrafı kırpıldı.</p>
+<div class="tablo">
+    <table>
+            <thead><tr><th colspan="2">Kullanıldığı yer</th><th>Eser</th><th>Sahibi</th><th>Lisans</th></tr></thead>
+            <tbody>
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td class="dar-sutun"><partial name="_Kucuk" model="f.Dosya" /></td>
+                    <td><b>@f.Kullanim</b></td>
+                    <td><a href="@f.Adres" rel="noopener" target="_blank">@f.Eser</a></td>
+                    <td>@f.Sahibi</td>
+                    <td class="dar-sutun">
+                        @if (f.LisansAdresi != "")
+                        {
+                            <a href="@f.LisansAdresi" rel="noopener" target="_blank">@f.Lisans</a>
+                        }
+                        else
+                        {
+                            @f.Lisans
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>

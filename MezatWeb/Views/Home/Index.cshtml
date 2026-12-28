@@ -1,0 +1,84 @@
+@model AnaSayfa
+@{
+    ViewData["Title"] = "Canlı mezatlar";
+    ViewData["SeffafUst"] = true;
+    ViewData["TamEkran"] = true;
+    var siradaki = Model.Canli.FirstOrDefault();
+}
+
+<section class="sahne">
+    <div class="sahne-saat" id="saat3b" aria-hidden="true"></div>
+    <div class="sar sahne-ic">
+        <div class="sahne-yazi">
+            <h1>Nadir parçalar, canlı mezatta</h1>
+            <p>Teklifinizi verin, süre dolana kadar önde kalın.</p>
+            <div class="sahne-dugme">
+                <a class="dugme dugme-acik" href="#mezatlar">Mezatları gör</a>
+                @if (!User.Identity!.IsAuthenticated)
+                {
+                    <a class="dugme dugme-cizgi" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                }
+            </div>
+        </div>
+        @if (siradaki is not null)
+        {
+            <dl class="siradaki">
+                <div><dt>Sıradaki kapanış</dt><dd>@siradaki.Baslik</dd></div>
+                <div><dt>Güncel fiyat</dt><dd>@siradaki.GuncelFiyat.Tl()</dd></div>
+                <div><dt>Kalan süre</dt><dd data-bitis="@siradaki.BitisTarihi.Iso()">@siradaki.BitisTarihi.Tarih()</dd></div>
+            </dl>
+        }
+    </div>
+</section>
+
+<section class="sar bolum" id="mezatlar">
+    <header class="bolum-baslik">
+        <h2>Canlı mezatlar</h2>
+        <p>@(Model.Canli.Count == 0 ? "Şu anda süren mezat yok." : "Süresi en yakında dolacak olan önde.") <a asp-controller="Ilan" asp-action="Index">Mezatlarda ara</a></p>
+    </header>
+    <div class="vitrin">
+        @foreach (var i in Model.Canli)
+        {
+            <partial name="_IlanKarti" model="i" />
+        }
+    </div>
+</section>
+
+@if (Model.Satislar.Count > 0)
+{
+    <section class="satislar" id="satislar">
+        <header class="sar bolum-baslik">
+            <h2>Son satışlar</h2>
+            <p>Çekiç fiyatı ve başlangıca göre artışı</p>
+        </header>
+        <div class="serit" tabindex="0" role="region" aria-label="Son satışlar">
+            @foreach (var s in Model.Satislar)
+            {
+                var artis = (s.SatisTutari - s.BaslangicFiyati) / s.BaslangicFiyati * 100;
+                <article class="satis">
+                    @if (s.KapakGorseli is not null)
+                    {
+                        <img src="@s.KapakGorseli" alt="" loading="lazy" />
+                    }
+                    <h3><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@s.IlanId">@s.Baslik</a></h3>
+                    <p class="satis-fiyat">@s.SatisTutari.Tl() <span>%@artis.ToString("0") artış</span></p>
+                    <p class="soluk">@s.TeklifSayisi teklif, @s.SatisTarihi.Tarih()[..^6]</p>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+@if (!User.Identity!.IsAuthenticated)
+{
+    <section class="cagri">
+        <img src="~/img/tokmak.webp" alt="" loading="lazy" />
+        <div>
+            <h2>Satacak bir parçanız mı var?</h2>
+            <p>Üye olun, ilanınızı açın. Moderatör onayından sonra mezat başlar, fiyatı teklifler belirler.</p>
+            <a class="dugme dugme-acik" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+        </div>
+    </section>
+}
+
+@section Scripts { <script type="module" src="~/js/ana-sayfa.js" asp-append-version="true"></script> }

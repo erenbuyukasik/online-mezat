@@ -1,0 +1,25 @@
+@model GirisFormu
+@{ ViewData["Title"] = "Giriş yap"; ViewData["TamEkran"] = true; }
+<div class="kapi">
+    <div class="kapi-gorsel" style="background-image: url(/img/tokmak.webp)"></div>
+    <div class="kapi-form">
+    <h1>Giriş yap</h1>
+    <form asp-action="Giris" method="post">
+        <div asp-validation-summary="ModelOnly" class="uyari" role="alert"></div>
+        <input type="hidden" asp-for="Donus" />
+        <div class="mb-4">
+            <label asp-for="Kimlik" ></label>
+            <input asp-for="Kimlik" class="form-control" autocomplete="username" autofocus />
+            <span asp-validation-for="Kimlik" class="hata"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Sifre" ></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Sifre" class="hata"></span>
+        </div>
+        <button class="dugme dugme-koyu">Giriş yap</button>
+    </form>
+    <p class="kapi-alt">Hesabınız yok mu? <a asp-action="Kayit">Üye olun</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

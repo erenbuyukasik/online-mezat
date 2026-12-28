@@ -1,0 +1,55 @@
+@model AdminPaneli
+@{ ViewData["Title"] = "Yönetim paneli"; }
+<partial name="_AdminMenu" />
+<h1>Yönetim paneli</h1>
+
+<dl class="ozet">
+    <div><dt>Aktif kullanıcı</dt><dd>@Model.Ozet.AktifKullanici</dd></div>
+    <div><dt>Canlı mezat</dt><dd>@Model.Ozet.AktifIlan</dd></div>
+    <div><dt>Satış</dt><dd>@Model.Ozet.Satis</dd></div>
+    <div><dt>Toplam ciro</dt><dd>@Model.Ozet.Ciro.Tl()</dd></div>
+</dl>
+@if (Model.Ozet.BekleyenIlan > 0)
+{
+    <p class="bekleyen"><span class="durum durum-bekle">@Model.Ozet.BekleyenIlan ilan onay bekliyor</span> <a asp-controller="Ilan" asp-action="Index" asp-route-Durum="beklemede">İnceleyin</a></p>
+}
+
+<div class="cift">
+    <section class="liste">
+        <h2>Son kayıt olanlar</h2>
+        <div class="tablo">
+            <table>
+                <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Kayıt</th></tr></thead>
+                <tbody>
+                @foreach (var k in Model.SonKullanicilar)
+                {
+                    <tr>
+                        <td><b><a asp-controller="Kullanici" asp-action="Duzenle" asp-route-id="@k.KullaniciId">@k.Ad @k.Soyad</a></b><small>@k.KullaniciAdi@(k.Aktif ? "" : " · kapalı")</small></td>
+                        <td>@k.RolAdi</td>
+                        <td>@k.KayitTarihi.Tarih()</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="liste">
+        <h2>Son işlemler</h2>
+        <div class="tablo">
+            <table>
+                <thead><tr><th>İşlem</th><th>Yapan</th><th>Zaman</th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.SonIslemler)
+                {
+                    var islem = l.Islem switch { "INSERT" => "eklendi", "UPDATE" => "güncellendi", _ => "silindi" };
+                    <tr>
+                        <td>@Bicim.Tablo(l.TabloAdi) #@l.KayitId @islem</td>
+                        <td>@(l.KullaniciAdi ?? "Sistem")</td>
+                        <td>@l.IslemTarihi.Tarih()</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

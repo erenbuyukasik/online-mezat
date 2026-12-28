@@ -1,0 +1,33 @@
+@model KullaniciFormu
+@{
+    var yeni = Model.KullaniciId == 0;
+    var kendisi = Model.KullaniciId == User.KullaniciId();
+    ViewData["Title"] = yeni ? "Kullanıcı ekle" : "Kullanıcıyı düzenle";
+}
+<partial name="_AdminMenu" />
+<div class="form-sayfa">
+    <h1>@ViewData["Title"]</h1>
+    <form method="post" class="row g-4">
+        <partial name="_KullaniciAlanlari" model="Model" />
+        <div class="col-sm-6">
+            <label asp-for="RolAdi"></label>
+            <select asp-for="RolAdi" asp-items="new SelectList(Roller.Hepsi)" class="form-select" disabled="@kendisi"></select>
+            <span asp-validation-for="RolAdi" class="hata"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Sifre">@(yeni ? "Şifre" : "Yeni şifre (değişmeyecekse boş bırakın)")</label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="hata"></span>
+        </div>
+        <div class="col-12 form-check">
+            <input asp-for="Aktif" class="form-check-input" disabled="@kendisi" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+            <small class="soluk">@(kendisi ? "Kendi rolünüzü değiştiremez, hesabınızı kapatamazsınız." : "Kapalı hesapla giriş yapılamaz.")</small>
+        </div>
+        <div class="col-12 form-dugme">
+            <button class="dugme dugme-koyu">Kaydet</button>
+            <a class="dugme dugme-ince" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

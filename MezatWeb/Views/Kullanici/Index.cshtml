@@ -1,0 +1,74 @@
+@model Sayfali<Kullanici>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var f = (KullaniciFiltresi)ViewBag.Filtre;
+}
+<partial name="_AdminMenu" />
+<header class="sayfa-baslik">
+    <h1>Kullanıcılar</h1>
+    <a class="dugme dugme-koyu" asp-action="Ekle">Kullanıcı ekle</a>
+</header>
+
+<form method="get" class="suzgec" data-otomatik>
+    <div class="suzgec-ara">
+        <label for="Ara">Ara</label>
+        <input type="search" id="Ara" name="Ara" value="@f.Ara" class="form-control" placeholder="Ad, kullanıcı adı ya da e-posta" />
+    </div>
+    <div>
+        <label for="Rol">Rol</label>
+        <select id="Rol" name="Rol" class="form-select">
+            <option value="">Hepsi</option>
+            @foreach (var r in Roller.Hepsi)
+            {
+                <option selected="@(r == f.Rol)">@r</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="Durum">Hesap</label>
+        <select id="Durum" name="Durum" class="form-select">
+            <option value="">Hepsi</option>
+            <option value="acik" selected="@(f.Durum == "acik")">Açık</option>
+            <option value="kapali" selected="@(f.Durum == "kapali")">Kapalı</option>
+        </select>
+    </div>
+    <button class="dugme dugme-koyu">Ara</button>
+</form>
+
+<p class="soluk sonuc-sayisi">@Model.Toplam kullanıcı bulundu</p>
+@if (Model.Ogeler.Count == 0)
+{
+    <p class="bos">Bu aramaya uyan kullanıcı yok. <a asp-action="Index">Filtreleri temizleyin</a></p>
+}
+else
+{
+    <div class="tablo">
+        <table>
+            <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Hesap</th><th class="sag">İlan</th><th class="sag">Teklif</th><th>Kayıt</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var k in Model.Ogeler)
+            {
+                <tr>
+                    <td><b>@k.Ad @k.Soyad</b><small>@k.KullaniciAdi</small></td>
+                    <td>@k.Eposta<small>@k.Telefon</small></td>
+                    <td>@k.RolAdi</td>
+                    <td><span class="durum @(k.Aktif ? "durum-canli" : "durum-kapali")">@(k.Aktif ? "Açık" : "Kapalı")</span></td>
+                    <td class="sag">@k.IlanSayisi</td>
+                    <td class="sag">@k.TeklifSayisi</td>
+                    <td>@k.KayitTarihi.Tarih()[..^6]</td>
+                    <td class="islemler">
+                        <a asp-action="Duzenle" asp-route-id="@k.KullaniciId">Düzenle</a>
+                        @if (k.KullaniciId != User.KullaniciId())
+                        {
+                            <form asp-action="Sil" asp-route-id="@k.KullaniciId" method="post" data-onay="@k.Ad @k.Soyad adlı kullanıcının hesabı kalıcı olarak silinecek.">
+                                <button class="link link-sil">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<partial name="_Sayfalar" model="Model" />

@@ -1,0 +1,24 @@
+@model KayitFormu
+@{ ViewData["Title"] = "Üye ol"; ViewData["TamEkran"] = true; }
+<div class="kapi">
+    <div class="kapi-gorsel" style="background-image: url(/img/kayit.webp)"></div>
+    <div class="kapi-form">
+    <h1>Üye ol</h1>
+    <form asp-action="Kayit" method="post" class="row g-4">
+        <partial name="_KullaniciAlanlari" model="Model" />
+        <div class="col-sm-6">
+            <label asp-for="Sifre" ></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="hata"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="SifreTekrar" ></label>
+            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="SifreTekrar" class="hata"></span>
+        </div>
+        <div class="col-12"><button class="dugme dugme-koyu">Hesabı oluştur</button></div>
+    </form>
+    <p class="kapi-alt">Hesabınız var mı? <a asp-action="Giris">Giriş yapın</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

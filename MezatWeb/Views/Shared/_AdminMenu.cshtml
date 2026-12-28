@@ -1,0 +1,11 @@
+@{
+    var c = (string)ViewContext.RouteData.Values["controller"]!;
+    string? Secili(string ad) => c == ad ? "page" : null;
+}
+<nav class="sekmeler" aria-label="Yönetim">
+    <a asp-controller="Admin" asp-action="Index" aria-current="@Secili("Admin")">Özet</a>
+    <a asp-controller="Kullanici" asp-action="Index" aria-current="@Secili("Kullanici")">Kullanıcılar</a>
+    <a asp-controller="Kategori" asp-action="Index" aria-current="@Secili("Kategori")">Kategoriler</a>
+    <a asp-controller="Ilan" asp-action="Index" asp-route-Durum="hepsi" aria-current="@Secili("Ilan")">İlanlar</a>
+    <a asp-controller="Rapor" asp-action="Index" aria-current="@Secili("Rapor")">Raporlar</a>
+</nav>

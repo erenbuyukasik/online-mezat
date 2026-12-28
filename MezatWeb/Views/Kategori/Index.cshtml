@@ -1,0 +1,55 @@
+@model List<Kategori>
+@{ ViewData["Title"] = "Kategoriler"; var ara = (string?)ViewBag.Ara; }
+<partial name="_AdminMenu" />
+<header class="sayfa-baslik">
+    <h1>Kategoriler</h1>
+    <a class="dugme dugme-koyu" asp-action="Ekle">Kategori ekle</a>
+</header>
+
+<form method="get" class="suzgec">
+    <div class="suzgec-ara">
+        <label for="ara">Ara</label>
+        <input type="search" id="ara" name="ara" value="@ara" class="form-control" placeholder="Kategori adı" />
+    </div>
+    <button class="dugme dugme-koyu">Ara</button>
+</form>
+
+<p class="soluk sonuc-sayisi">@Model.Count kategori bulundu</p>
+@if (Model.Count == 0)
+{
+    <p class="bos">Bu aramaya uyan kategori yok. <a asp-action="Index">Hepsini gösterin</a></p>
+}
+else
+{
+    <div class="tablo">
+        <table>
+            <thead><tr><th>Kategori</th><th>Açıklama</th><th>Durum</th><th class="sag">İlan</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var k in Model)
+            {
+                <tr>
+                    <td class="@(k.UstKategoriId is null ? "" : "alt-kategori")">
+                        @if (k.UstKategoriId is null)
+                        {
+                            <b>@k.KategoriAdi</b>
+                        }
+                        else
+                        {
+                            @k.KategoriAdi<small>@k.UstKategori</small>
+                        }
+                    </td>
+                    <td>@k.Aciklama</td>
+                    <td><span class="durum @(k.Aktif ? "durum-canli" : "durum-kapali")">@(k.Aktif ? "Kullanımda" : "Kapalı")</span></td>
+                    <td class="sag">@k.IlanSayisi</td>
+                    <td class="islemler">
+                        <a asp-action="Duzenle" asp-route-id="@k.KategoriId">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@k.KategoriId" method="post" data-onay="@k.KategoriAdi kategorisi kalıcı olarak silinecek.">
+                            <button class="link link-sil">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

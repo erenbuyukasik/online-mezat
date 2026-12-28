@@ -1,0 +1,190 @@
+@model IlanDetayi
+@{
+    ViewData["Title"] = Model.Baslik;
+    int? ben = User.Identity!.IsAuthenticated ? User.KullaniciId() : null;
+    var sahibi = Model.SaticiId == ben;
+    var yetkili = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Moderator);
+    // Teklifler tutara göre sıralı gelir; ilki en yüksek tekliftir.
+    var lider = Model.Teklifler.FirstOrDefault();
+    var ondeyim = lider is not null && lider.KullaniciId == ben;
+    var teklifVerdim = Model.Teklifler.Exists(t => t.KullaniciId == ben);
+}
+<div class="detay" data-surum="@Model.Surum" data-surum-adres="@(Model.Durum == "aktif" ? Url.Action("Surum", new { id = Model.IlanId }) : null)">
+    <div class="galeri">
+        @if (Model.Gorseller.Count > 0)
+        {
+            <img class="galeri-buyuk" src="@Model.Gorseller[0]" alt="@Model.Baslik" />
+        }
+        else
+        {
+            <p class="galeri-buyuk">Fotoğraf eklenmemiş</p>
+        }
+        @if (Model.Gorseller.Count > 1)
+        {
+            <div class="galeri-kucukler">
+                @for (var g = 0; g < Model.Gorseller.Count; g++)
+                {
+                    <button type="button" aria-label="@(g + 1). fotoğraf" aria-pressed="@(g == 0 ? "true" : "false")"><img src="@Model.Gorseller[g]" alt="" /></button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="detay-yan">
+        <p class="soluk">
+            @if (Model.UstKategoriId is not null)
+            {
+                <a asp-action="Index" asp-route-Kategori="@Model.UstKategoriId">@Model.UstKategori</a><text> / </text>
+            }
+            <a asp-action="Index" asp-route-Kategori="@Model.KategoriId">@Model.KategoriAdi</a>
+        </p>
+        <h1>@Model.Baslik</h1>
+
+        <div id="canli-fiyat" data-canli>
+        <dl class="fiyat-kutusu">
+            <div>
+                <dt>@(Model.Durum == "satildi" ? "Satış fiyatı" : Model.TeklifSayisi == 0 ? "Başlangıç fiyatı" : "Güncel fiyat")</dt>
+                <dd>@Model.GuncelFiyat.Tl()</dd>
+            </div>
+            <div>
+                @if (Model.Suruyor)
+                {
+                    <dt>Kalan süre</dt>
+                    <dd data-bitis="@Model.BitisTarihi.Iso()">@Model.BitisTarihi.Tarih()</dd>
+                }
+                else
+                {
+                    <dt>Durum</dt>
+                    <dd>@(Model.Durum == "aktif" ? "Süre doldu" : Bicim.Durum(Model.Durum).Ad)</dd>
+                }
+            </div>
+        </dl>
+        @if (Model.RedNedeni is not null)
+        {
+            <p class="uyari">Ret nedeni: @Model.RedNedeni</p>
+        }
+
+        @if (Model.Suruyor && User.IsInRole(Roller.Uye) && !sahibi)
+        {
+            <form asp-controller="Teklif" asp-action="@(ondeyim ? "Guncelle" : "Ver")" asp-route-id="@(ondeyim ? lider!.TeklifId : null)" method="post" class="teklif">
+                <input type="hidden" name="ilanId" value="@Model.IlanId" />
+                @if (teklifVerdim)
+                {
+                    <p><span class="durum @(ondeyim ? "durum-canli" : "durum-bekle")">@(ondeyim ? "En yüksek teklif sizin" : "Teklifiniz geçildi")</span></p>
+                }
+                <div>
+                    <label for="tutar">@(ondeyim ? "Teklifinizi yükseltin" : "Teklifiniz") (en az @Model.EnAzTeklif.Tl())</label>
+                    <input id="tutar" name="tutar" class="form-control" inputmode="decimal" autocomplete="off" required
+                           pattern="@Bicim.TutarDeseni" title="@Bicim.TutarHatasi" value="@Model.EnAzTeklif.TutarYaz()" />
+                </div>
+                <button class="dugme dugme-koyu">@(ondeyim ? "Yükselt" : "Teklif ver")</button>
+            </form>
+        }
+        else if (Model.Suruyor && ben is null)
+        {
+            <a class="dugme dugme-koyu teklif-giris" asp-controller="Hesap" asp-action="Giris" asp-route-donus="@Url.Action("Detay", new { id = Model.IlanId })">Teklif vermek için giriş yapın</a>
+        }
+        else if (Model.Durum == "satildi" && teklifVerdim)
+        {
+            <p class="teklif-sonuc"><span class="durum @(ondeyim ? "durum-satildi" : "durum-kapali")">@(ondeyim ? "Bu mezatı kazandınız" : "Bu mezatı başka bir üye kazandı")</span></p>
+        }
+        </div>
+
+        <dl class="kunye">
+            <div><dt>Satıcı</dt><dd>@Model.Satici</dd></div>
+            @if (Model.Durum == "satildi" && (sahibi || yetkili))
+            {
+                <div><dt>Alıcı</dt><dd>@lider!.KullaniciAdi</dd></div>
+            }
+            <div><dt>Başlangıç fiyatı</dt><dd>@Model.BaslangicFiyati.Tl()</dd></div>
+            <div><dt>En az artış</dt><dd>@Model.MinArtis.Tl()</dd></div>
+            <div><dt>Bitiş</dt><dd>@Model.BitisTarihi.Tarih()</dd></div>
+        </dl>
+
+        @if (yetkili && Model.Durum == "beklemede")
+        {
+            <div class="karar">
+                <form asp-action="Karar" asp-route-id="@Model.IlanId" method="post">
+                    <button name="onay" value="true" class="dugme dugme-koyu">Onayla ve yayınla</button>
+                </form>
+                <details>
+                    <summary class="dugme dugme-ince">Reddet</summary>
+                    <form asp-action="Karar" asp-route-id="@Model.IlanId" method="post">
+                        <label for="neden">Ret nedeni (ilan sahibi görür)</label>
+                        <textarea id="neden" name="neden" class="form-control" rows="3" maxlength="@IlanDetayi.NedenUzunlugu" required></textarea>
+                        <button name="onay" value="false" class="dugme dugme-koyu">İlanı reddet</button>
+                    </form>
+                </details>
+            </div>
+        }
+
+        <div class="detay-islem" id="canli-islem" data-canli>
+            @if (yetkili && Model.Durum == "aktif")
+            {
+                <form asp-action="Iptal" asp-route-id="@Model.IlanId" method="post" data-onay="“@Model.Baslik” mezatı durdurulacak, verilen teklifler geçersiz olacak. Bu işlem geri alınamaz." data-onay-dugme="Mezatı iptal et">
+                    <button class="dugme dugme-ince dugme-sil">Mezatı iptal et</button>
+                </form>
+            }
+            @if (User.IsInRole(Roller.Uye) && !sahibi && Model.Yayinda)
+            {
+                <form asp-action="Favori" asp-route-id="@Model.IlanId" method="post">
+                    <button class="dugme dugme-ince">@(Model.Favori ? "Favorilerden çıkar" : "Favorilere ekle")</button>
+                </form>
+            }
+            @if (sahibi && Model.Durum == "beklemede")
+            {
+                <a class="dugme dugme-koyu" asp-action="Duzenle" asp-route-id="@Model.IlanId">Düzenle</a>
+            }
+            @if ((sahibi || User.IsInRole(Roller.Admin)) && Model.TeklifSayisi == 0)
+            {
+                <form asp-action="Sil" asp-route-id="@Model.IlanId" method="post" data-onay="“@Model.Baslik” ilanı ve fotoğrafları kalıcı olarak silinecek.">
+                    <button class="dugme dugme-ince dugme-sil">İlanı sil</button>
+                </form>
+            }
+        </div>
+
+        <h2>Açıklama</h2>
+        <p class="aciklama">@Model.Aciklama</p>
+    </div>
+</div>
+
+@if (Model.Yayinda || Model.TeklifSayisi > 0)
+{
+    <section class="liste" id="canli-teklifler" data-canli>
+        <h2>Teklifler <span class="sayi">(@Model.TeklifSayisi)</span></h2>
+        @if (Model.Teklifler.Count == 0)
+        {
+            <p class="bos">Bu ilana henüz teklif verilmedi.</p>
+        }
+        else
+        {
+            <div class="tablo">
+                <table>
+                    <thead><tr><th>Teklif veren</th><th class="sag">Tutar</th><th class="sag">Zaman</th>@if (Model.Suruyor && teklifVerdim) {<th></th>}</tr></thead>
+                    <tbody>
+                    @foreach (var t in Model.Teklifler)
+                    {
+                        <tr>
+                            <td>@(t.KullaniciId == ben ? "Siz" : yetkili ? t.KullaniciAdi : Bicim.Gizle(t.KullaniciAdi))</td>
+                            <td class="sag"><b>@t.Tutar.Tl()</b></td>
+                            <td class="sag">@t.TeklifTarihi.Tarih()</td>
+                            @if (Model.Suruyor && teklifVerdim)
+                            {
+                                <td class="islemler">
+                                    @if (t.KullaniciId == ben)
+                                    {
+                                        <form asp-controller="Teklif" asp-action="GeriCek" asp-route-id="@t.TeklifId" method="post" data-onay="@t.Tutar.Tl() tutarındaki teklifiniz geri çekilecek." data-onay-dugme="Teklifi geri çek">
+                                            <input type="hidden" name="ilanId" value="@Model.IlanId" />
+                                            <button class="link link-sil">Geri çek</button>
+                                        </form>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

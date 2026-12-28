@@ -1,0 +1,104 @@
+@model UyePaneli
+@{ ViewData["Title"] = "Panelim"; }
+<header class="sayfa-baslik">
+    <h1>Panelim</h1>
+    <a class="dugme dugme-koyu" asp-controller="Ilan" asp-action="Ekle">İlan ver</a>
+</header>
+
+<dl class="ozet">
+    <div><dt>İlanlarım</dt><dd>@Model.Ilanlarim.Count</dd></div>
+    <div><dt>Önde olduğum mezat</dt><dd>@Model.Tekliflerim.Count(t => t.Durum == "aktif" && t.Lider)</dd></div>
+    <div><dt>Kazandığım mezat</dt><dd>@Model.Tekliflerim.Count(t => t.Durum == "satildi" && t.Lider)</dd></div>
+    <div><dt>Favorilerim</dt><dd>@Model.Favorilerim.Count</dd></div>
+</dl>
+
+<section class="liste">
+    <h2>Teklif verdiğim mezatlar</h2>
+    @if (Model.Tekliflerim.Count == 0)
+    {
+        <p class="bos">Henüz teklif vermediniz. <a asp-controller="Ilan" asp-action="Index">Canlı mezatlara göz atın</a></p>
+    }
+    else
+    {
+        <div class="tablo">
+            <table>
+                <thead><tr><th colspan="2">İlan</th><th>Sonuç</th><th class="sag">Teklifim</th><th class="sag">Güncel fiyat</th><th>Bitiş</th></tr></thead>
+                <tbody>
+                @foreach (var t in Model.Tekliflerim)
+                {
+                    var (sonuc, sinif) = (t.Durum, t.Lider) switch
+                    {
+                        ("aktif", true)    => ("Öndesiniz", "durum-canli"),
+                        ("aktif", false)   => ("Geçildiniz", "durum-bekle"),
+                        ("satildi", true)  => ("Kazandınız", "durum-satildi"),
+                        ("satildi", false) => ("Kaybettiniz", "durum-kapali"),
+                        _                  => Bicim.Durum(t.Durum)
+                    };
+                    <tr>
+                        <td class="dar-sutun"><partial name="_Kucuk" model="t.KapakGorseli" /></td>
+                        <td><b><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@t.IlanId">@t.Baslik</a></b></td>
+                        <td><span class="durum @sinif">@sonuc</span></td>
+                        <td class="sag">@t.EnYuksekTeklifim.Tl()</td>
+                        <td class="sag">@t.GuncelFiyat.Tl()</td>
+                        <td>@t.BitisTarihi.Tarih()</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="liste">
+    <h2>İlanlarım</h2>
+    @if (Model.Ilanlarim.Count == 0)
+    {
+        <p class="bos">Henüz ilan açmadınız. <a asp-controller="Ilan" asp-action="Ekle">İlk ilanınızı verin</a></p>
+    }
+    else
+    {
+        <div class="tablo">
+            <table>
+                <thead><tr><th colspan="2">İlan</th><th>Durum</th><th class="sag">Güncel fiyat</th><th class="sag">Teklif</th><th>Bitiş</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Ilanlarim)
+                {
+                    <tr>
+                        <td class="dar-sutun"><partial name="_Kucuk" model="i.KapakGorseli" /></td>
+                        <td><b><a asp-controller="Ilan" asp-action="Detay" asp-route-id="@i.IlanId">@i.Baslik</a></b><small>@(i.RedNedeni ?? i.KategoriAdi)</small></td>
+                        <td><partial name="_Durum" model="i.Durum" /></td>
+                        <td class="sag">@i.GuncelFiyat.Tl()</td>
+                        <td class="sag">@i.TeklifSayisi</td>
+                        <td>@i.BitisTarihi.Tarih()</td>
+                        <td class="islemler">
+                            @if (i.Durum == "beklemede")
+                            {
+                                <a asp-controller="Ilan" asp-action="Duzenle" asp-route-id="@i.IlanId">Düzenle</a>
+                            }
+                            @if (i.TeklifSayisi == 0)
+                            {
+                                <form asp-controller="Ilan" asp-action="Sil" asp-route-id="@i.IlanId" method="post" data-onay="“@i.Baslik” ilanı ve fotoğrafları kalıcı olarak silinecek.">
+                                    <button class="link link-sil">Sil</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.Favorilerim.Count > 0)
+{
+    <section class="liste">
+        <h2>Favorilerim</h2>
+        <div class="vitrin vitrin-esit">
+            @foreach (var i in Model.Favorilerim)
+            {
+                <partial name="_IlanKarti" model="i" />
+            }
+        </div>
+    </section>
+}
