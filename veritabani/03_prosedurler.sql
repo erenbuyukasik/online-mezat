@@ -1,14 +1,3 @@
--- Saklı yordamlar (stored procedure)
---
--- Teklif ve karar işlemleri yalnızca bu prosedürlerle yapılır. SECURITY DEFINER
--- sayesinde uygulama kullanıcısının teklifler tablosuna doğrudan yazma yetkisi
--- olması gerekmez; kurallar atlanamaz.
---
--- Hepsi önce ilan satırını FOR UPDATE ile kilitler. Aynı ilana aynı anda gelen
--- işlemler sıraya girer. Süre kontrolünde clock_timestamp() kullanılır, çünkü
--- now() transaction'ın başladığı anı verir ve kilit beklenirken geçen süreyi görmez.
-
--- Kullanıcı aktif mi ve istenen rollerden birine sahip mi?
 CREATE FUNCTION fn_rol_kontrol(p_kullanici_id integer, VARIADIC p_roller text[]) RETURNS void
 LANGUAGE plpgsql STABLE AS $$
 BEGIN
@@ -24,7 +13,6 @@ BEGIN
 END;
 $$;
 
--- İlanı kilitler, teklife açık değilse hata verir.
 CREATE FUNCTION fn_acik_ilan_kilitle(p_ilan_id integer) RETURNS ilanlar
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -42,7 +30,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------------- Teklif verme
 CREATE PROCEDURE teklif_ver(
     p_ilan_id integer, p_kullanici_id integer, p_tutar numeric, INOUT p_teklif_id integer DEFAULT NULL)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -65,7 +52,6 @@ BEGIN
         RAISE EXCEPTION 'En yüksek teklif zaten sizin. Artırmak için teklifinizi güncelleyin.';
     END IF;
 
-    -- İlk teklif başlangıç fiyatından verilebilir.
     v_en_az := v_ilan.guncel_fiyat + CASE WHEN v_lider_id IS NULL THEN 0 ELSE v_ilan.min_artis END;
     IF p_tutar IS NULL OR p_tutar < v_en_az THEN
         RAISE EXCEPTION 'Teklif en az % TL olmalıdır.', v_en_az;
@@ -77,7 +63,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------- Teklifi yükseltme
 CREATE PROCEDURE teklif_guncelle(p_teklif_id integer, p_kullanici_id integer, p_yeni_tutar numeric)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -102,13 +87,12 @@ BEGIN
     UPDATE teklifler
        SET tutar = p_yeni_tutar, teklif_tarihi = clock_timestamp()
      WHERE teklif_id = p_teklif_id;
-    IF NOT FOUND THEN  -- kilit beklenirken geri çekilmiş olabilir
+    IF NOT FOUND THEN
         RAISE EXCEPTION 'Teklif bulunamadı.';
     END IF;
 END;
 $$;
 
--- ----------------------------------------------- Teklifi geri çekme
 CREATE PROCEDURE teklif_geri_cek(p_teklif_id integer, p_kullanici_id integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -127,7 +111,6 @@ BEGIN
 END;
 $$;
 
--- --------------------------------------------- Moderatör onayı / reddi
 CREATE PROCEDURE ilan_karar_ver(
     p_ilan_id integer, p_moderator_id integer, p_onay boolean, p_red_nedeni varchar DEFAULT NULL)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -158,7 +141,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------- Yayındaki ilanı iptal etme
 CREATE PROCEDURE ilan_iptal_et(p_ilan_id integer, p_yetkili_id integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -173,9 +155,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------- Süresi dolan mezatları kapatma
--- Uygulama 10 saniyede bir çağırır. SKIP LOCKED: o anda işlem gören ilan
--- beklenmez, bir sonraki çağrıda kapatılır.
 CREATE PROCEDURE suresi_dolan_mezatlari_kapat(INOUT p_kapatilan integer DEFAULT 0)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE

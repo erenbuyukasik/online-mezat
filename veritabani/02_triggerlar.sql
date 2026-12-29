@@ -1,7 +1,3 @@
--- Trigger fonksiyonları ve trigger'lar
-
--- ------------------------------------------------- 1) Güncel fiyat
--- Teklif eklenince, değişince ya da geri çekilince ilanın güncel fiyatını yeniler.
 CREATE FUNCTION fn_guncel_fiyat_yenile() RETURNS trigger
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -20,11 +16,6 @@ CREATE TRIGGER trg_teklif_guncel_fiyat
 AFTER INSERT OR UPDATE OR DELETE ON teklifler
 FOR EACH ROW EXECUTE FUNCTION fn_guncel_fiyat_yenile();
 
--- ------------------------------------------------- 2) İşlem logu
--- Trigger argümanı: tablonun birincil anahtar sütunu.
--- İşlemi yapan kullanıcıyı uygulama şöyle bildirir:
---   SELECT set_config('app.kullanici_id', '5', true);
--- SECURITY DEFINER: uygulama kullanıcısı log tablosuna doğrudan yazamaz.
 CREATE FUNCTION fn_islem_logla() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -40,7 +31,6 @@ BEGIN
 
     INSERT INTO islem_loglari (kullanici_id, tablo_adi, kayit_id, islem, eski_veri, yeni_veri)
     VALUES (
-        -- Kendi hesabını silen kullanıcıda yabancı anahtar hatası olmasın diye tablodan okunur.
         (SELECT kullanici_id FROM kullanicilar
           WHERE kullanici_id = NULLIF(current_setting('app.kullanici_id', true), '')::integer),
         TG_TABLE_NAME,
@@ -68,9 +58,6 @@ FOR EACH ROW EXECUTE FUNCTION fn_islem_logla('teklif_id');
 CREATE TRIGGER trg_log_satislar AFTER INSERT OR UPDATE OR DELETE ON satislar
 FOR EACH ROW EXECUTE FUNCTION fn_islem_logla('ilan_id');
 
--- ------------------------------------------------- 3) İlan kuralları
--- Yeni ilanda güncel fiyatı başlangıç fiyatına eşitler; onaya giren ilanın
--- içeriğinin karardan sonra değiştirilmesini engeller.
 CREATE FUNCTION fn_ilan_kontrol() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN

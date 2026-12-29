@@ -1,11 +1,8 @@
--- Veritabanı testleri. Sonunda ROLLBACK yapar, örnek veriler değişmez.
--- Çalıştırma: psql -U postgres -d mezat_db -f testler.sql
 \set ON_ERROR_STOP on
 \encoding UTF8
 \set QUIET on
 BEGIN;
 
--- Verilen SQL beklenen hatayı veriyor mu?
 CREATE FUNCTION pg_temp.hata_bekle(p_ad text, p_sql text, p_beklenen text) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -37,22 +34,20 @@ $$;
 
 DO $$
 DECLARE
-    v_ilan    integer;  -- süren mezat
-    v_eski    integer;  -- süresi dolmuş, teklifli
-    v_bos     integer;  -- süresi dolmuş, teklifsiz
-    v_bekle   integer;  -- onay bekleyen
+    v_ilan    integer;
+    v_eski    integer;
+    v_bos     integer;
+    v_bekle   integer;
     v_t1      integer;
     v_t2      integer;
     v_sayi    integer;
 BEGIN
-    -- Kullanıcılar: 1 admin, 2 moderatör, 4-10 üye. Satıcı 4.
     INSERT INTO ilanlar (satici_id, kategori_id, baslik, aciklama, baslangic_fiyati, min_artis, bitis_tarihi)
     VALUES (4, 5, 'Test ilanı', 'Açıklama', 100, 10, now() + interval '1 day') RETURNING ilan_id INTO v_ilan;
 
     PERFORM pg_temp.dogrula('Yeni ilan beklemede açılır, güncel fiyat başlangıca eşitlenir',
         (SELECT durum = 'beklemede' AND guncel_fiyat = 100 FROM ilanlar WHERE ilan_id = v_ilan));
 
-    -- Onay akışı
     PERFORM pg_temp.hata_bekle('Onaysız ilana teklif verilemez',
         format('CALL teklif_ver(%s, 5, 100)', v_ilan), 'teklife açık değil');
     PERFORM pg_temp.hata_bekle('Üye ilan onaylayamaz',
@@ -67,7 +62,6 @@ BEGIN
     PERFORM pg_temp.hata_bekle('Aktif ilanın içeriği değiştirilemez',
         format('UPDATE ilanlar SET baslangic_fiyati = 50 WHERE ilan_id = %s', v_ilan), 'onay bekleyen');
 
-    -- Teklif verme
     PERFORM pg_temp.hata_bekle('Satıcı kendi ilanına teklif veremez',
         format('CALL teklif_ver(%s, 4, 100)', v_ilan), 'Kendi ilanınıza');
     PERFORM pg_temp.hata_bekle('Moderatör teklif veremez',
@@ -85,7 +79,6 @@ BEGIN
     PERFORM pg_temp.dogrula('Trigger: yeni teklif güncel fiyatı artırır',
         (SELECT guncel_fiyat = 110 FROM ilanlar WHERE ilan_id = v_ilan));
 
-    -- Güncelleme ve geri çekme
     PERFORM pg_temp.hata_bekle('Başkasının teklifi güncellenemez',
         format('CALL teklif_guncelle(%s, 5, 500)', v_t2), 'Teklif bulunamadı');
     PERFORM pg_temp.hata_bekle('Güncellemede de en az artış aranır',
@@ -102,7 +95,6 @@ BEGIN
     PERFORM pg_temp.dogrula('Trigger: teklif kalmayınca başlangıç fiyatına döner',
         (SELECT guncel_fiyat = 100 FROM ilanlar WHERE ilan_id = v_ilan));
 
-    -- Kapatma (önce örnek verilerden bu arada süresi dolanlar kapatılır)
     CALL suresi_dolan_mezatlari_kapat(v_sayi);
     INSERT INTO ilanlar (satici_id, kategori_id, baslik, aciklama, baslangic_fiyati, min_artis,
                          durum, moderator_id, olusturma_tarihi, karar_tarihi, bitis_tarihi)
@@ -127,7 +119,6 @@ BEGIN
     CALL suresi_dolan_mezatlari_kapat(v_sayi);
     PERFORM pg_temp.dogrula('İkinci çağrı bir şey kapatmaz', v_sayi = 0);
 
-    -- Bütünlük kısıtları
     PERFORM pg_temp.hata_bekle('Teklifi olan ilan silinemez',
         format('DELETE FROM ilanlar WHERE ilan_id = %s', v_eski), 'fk_teklif_ilan');
     PERFORM pg_temp.hata_bekle('Satışa başka ilanın teklifi bağlanamaz',
@@ -144,7 +135,6 @@ BEGIN
     PERFORM pg_temp.dogrula('Zayıf varlık: ilan silinince görselleri de silinir',
         NOT EXISTS (SELECT 1 FROM ilan_gorselleri WHERE ilan_id = v_ilan));
 
-    -- İptal
     INSERT INTO ilanlar (satici_id, kategori_id, baslik, aciklama, baslangic_fiyati, min_artis, bitis_tarihi)
     VALUES (4, 5, 'İptal edilecek', 'x', 100, 10, now() + interval '1 day') RETURNING ilan_id INTO v_bekle;
     CALL ilan_iptal_et(v_bekle, 1);
@@ -153,7 +143,6 @@ BEGIN
     PERFORM pg_temp.hata_bekle('Satılmış ilan iptal edilemez',
         format('CALL ilan_iptal_et(%s, 1)', v_eski), 'iptal edilebilir durumda değil');
 
-    -- Log
     PERFORM set_config('app.kullanici_id', '1', true);
     UPDATE kullanicilar SET sifre_hash = 'yeni', telefon = '05551112233' WHERE kullanici_id = 10;
     PERFORM pg_temp.dogrula('Log: kim, ne, eski ve yeni değer yazılır; şifre yazılmaz',
@@ -165,7 +154,6 @@ BEGIN
 END;
 $$;
 
--- Uygulama kullanıcısının yetkileri
 DO $$ BEGIN
     EXECUTE format('GRANT USAGE ON SCHEMA %s TO mezat_app', pg_my_temp_schema()::regnamespace);
 END; $$;

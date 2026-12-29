@@ -1,6 +1,3 @@
--- Listeleme ve rapor view'ları
-
--- İlan kartları, arama ve detay sayfası için
 CREATE VIEW v_ilan_listesi AS
 SELECT i.ilan_id,
        i.baslik,
@@ -25,7 +22,6 @@ SELECT i.ilan_id,
   JOIN kullanicilar s ON s.kullanici_id = i.satici_id
   LEFT JOIN ilan_gorselleri g ON g.ilan_id = i.ilan_id AND g.sira_no = 1;
 
--- Satışların alıcı, satıcı ve tutar bilgisiyle tam hali
 CREATE VIEW v_satis_detay AS
 SELECT s.ilan_id,
        i.baslik,
@@ -43,7 +39,6 @@ SELECT s.ilan_id,
   JOIN kullanicilar sa ON sa.kullanici_id = i.satici_id
   JOIN kullanicilar al ON al.kullanici_id = t.kullanici_id;
 
--- Rapor 1: kategoriye göre satışlar (satışı olmayan kategoriler de görünür)
 CREATE VIEW v_rapor_kategori_satis AS
 SELECT k.kategori_id,
        u.kategori_adi AS ust_kategori,
@@ -58,7 +53,6 @@ SELECT k.kategori_id,
   LEFT JOIN v_satis_detay d ON d.ilan_id = i.ilan_id
  GROUP BY k.kategori_id, u.kategori_adi, k.kategori_adi;
 
--- Rapor 2: en çok teklif alan ilanlar
 CREATE VIEW v_rapor_en_cok_teklif AS
 SELECT i.ilan_id,
        i.baslik,
@@ -74,7 +68,6 @@ SELECT i.ilan_id,
   JOIN teklifler t   ON t.ilan_id = i.ilan_id
  GROUP BY i.ilan_id, k.kategori_adi;
 
--- Rapor 3: aylık satışlar
 CREATE VIEW v_rapor_aylik_satis AS
 SELECT date_trunc('month', satis_tarihi AT TIME ZONE 'Europe/Istanbul')::date AS ay,
        count(*)          AS satis_sayisi,

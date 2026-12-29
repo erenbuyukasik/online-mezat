@@ -38,7 +38,7 @@ Komutlar PowerShell'de, projenin ana klasöründe çalıştırılır. İlk iki k
    dotnet run --project MezatWeb
    ```
 
-Örnek hesaplar `admin`, `moderator1` ve `ayse` gibi kullanıcı adlarıyla açılır. Ortak deneme şifresi `veritabani/05_ilk_veriler.sql` dosyasının başındadır; yalnızca yerel deneme içindir.
+Örnek hesaplar `admin`, `moderator1` ve `ayse` gibi kullanıcı adlarıyla açılır. Ortak deneme şifresi `veritabani/05_ilk_veriler.sql` dosyasındaki `crypt(...)` satırındadır; yalnızca yerel deneme içindir.
 
 ## Testler
 

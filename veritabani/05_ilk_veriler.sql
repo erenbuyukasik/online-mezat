@@ -1,9 +1,5 @@
--- İlk veriler. Boş veritabanında çalıştırılır; kimlikler 1'den sırayla verilir.
--- Tarihler kurulum anına göredir, böylece demo her zaman canlı mezat içerir.
+INSERT INTO roller (rol_adi) VALUES ('Admin'), ('Moderatör'), ('Üye');
 
-INSERT INTO roller (rol_adi) VALUES ('Admin'), ('Moderatör'), ('Üye');  -- 1, 2, 3
-
--- Tüm örnek hesapların şifresi: Mezat123!
 INSERT INTO kullanicilar (rol_id, ad, soyad, kullanici_adi, eposta, sifre_hash, telefon, kayit_tarihi)
 SELECT v.rol_id, v.ad, v.soyad, v.kadi, v.kadi || '@example.com',
        crypt('Mezat123!', gen_salt('bf', 11)), v.telefon, now() - v.gun * interval '1 day'
@@ -22,23 +18,22 @@ SELECT v.rol_id, v.ad, v.soyad, v.kadi, v.kadi || '@example.com',
  ORDER BY v.sira;
 
 INSERT INTO kategoriler (ust_kategori_id, kategori_adi, aciklama) VALUES
-    (NULL, 'Elektronik',      'Telefon, bilgisayar ve ses sistemleri'),   -- 1
-    (NULL, 'Koleksiyon',      'Biriktirilen ve az bulunan parçalar'),     -- 2
-    (NULL, 'Sanat ve Antika', 'Tablolar ve eski eşyalar'),                -- 3
-    (NULL, 'Ev ve Yaşam',     'Mobilya ve ev eşyaları');                  -- 4
+    (NULL, 'Elektronik',      'Telefon, bilgisayar ve ses sistemleri'),
+    (NULL, 'Koleksiyon',      'Biriktirilen ve az bulunan parçalar'),
+    (NULL, 'Sanat ve Antika', 'Tablolar ve eski eşyalar'),
+    (NULL, 'Ev ve Yaşam',     'Mobilya ve ev eşyaları');
 INSERT INTO kategoriler (ust_kategori_id, kategori_adi) VALUES
-    (1, 'Telefon'),          -- 5
-    (1, 'Bilgisayar'),       -- 6
-    (1, 'Ses Sistemleri'),   -- 7
-    (2, 'Saat'),             -- 8
-    (2, 'Pul ve Para'),      -- 9
-    (2, 'Plak'),             -- 10
-    (3, 'Tablo'),            -- 11
-    (3, 'Antika Eşya'),      -- 12
-    (4, 'Mobilya'),          -- 13
-    (4, 'Mutfak');           -- 14
+    (1, 'Telefon'),
+    (1, 'Bilgisayar'),
+    (1, 'Ses Sistemleri'),
+    (2, 'Saat'),
+    (2, 'Pul ve Para'),
+    (2, 'Plak'),
+    (3, 'Tablo'),
+    (3, 'Antika Eşya'),
+    (4, 'Mobilya'),
+    (4, 'Mutfak');
 
--- acilis / bitis: kurulum anına göre gün
 INSERT INTO ilanlar (satici_id, kategori_id, baslik, aciklama, baslangic_fiyati, min_artis,
                      durum, moderator_id, red_nedeni, olusturma_tarihi, karar_tarihi, bitis_tarihi)
 SELECT v.satici, v.kategori, v.baslik, v.aciklama, v.fiyat, v.artis, v.durum, v.moderator, v.red,
@@ -46,7 +41,6 @@ SELECT v.satici, v.kategori, v.baslik, v.aciklama, v.fiyat, v.artis, v.durum, v.
        CASE WHEN v.moderator IS NOT NULL THEN now() + v.acilis * interval '1 day' + interval '3 hours' END,
        now() + v.bitis * interval '1 day'
   FROM (VALUES
-    -- Süresi dolmuş mezatlar: aşağıda prosedürle kapatılır
     ( 1, 4,  8, 'Seiko 5 otomatik kol saati',     '1980''lerden, çalışır durumda. Camında hafif çizik var.',        1500,  50, 'aktif', 2, NULL, -100, -93),
     ( 2, 5,  6, 'ThinkPad X220 dizüstü',          'i5 işlemci, 8 GB bellek, 256 GB SSD. Bataryası yenilendi.',      3000, 100, 'aktif', 2, NULL,  -80, -73),
     ( 3, 6, 10, 'Barış Manço 2023 plak',          'İlk baskı, kapağı temiz, plakta çizik yok.',                     800,  25, 'aktif', 3, NULL,  -65, -58),
@@ -55,16 +49,13 @@ SELECT v.satici, v.kategori, v.baslik, v.aciklama, v.fiyat, v.artis, v.durum, v.
     ( 6, 8, 13, 'Ceviz çalışma masası',           'Masif ceviz, üç çekmeceli. Elden teslim edilir.',                4000, 200, 'aktif', 3, NULL,  -30, -23),
     ( 7, 5,  7, 'Pioneer SX-450 amfi',            '1970''ler, bakımı yapıldı, tüm girişleri çalışıyor.',            5000, 250, 'aktif', 2, NULL,  -20, -13),
     ( 8, 6, 12, 'Bakır semaver',                  'Kalaylı, el işçiliği. Musluğu sağlam.',                          1200,  50, 'aktif', 2, NULL,  -15,  -5),
-    -- Süren mezatlar
     ( 9, 4,  5, 'iPhone 13 128 GB',               'Kutusu ve faturası var, batarya sağlığı %87.',                  15000, 250, 'aktif', 2, NULL,   -4,   3),
     (10, 6,  8, 'Serkisof cep saati',             'Demiryolu serisi, kapağı işlemeli, çalışıyor.',                  2200, 100, 'aktif', 3, NULL,   -3,   2),
     (11, 7,  7, 'Marshall Emberton hoparlör',     'Bir yıllık, garantisi devam ediyor.',                            2800,  50, 'aktif', 2, NULL,   -2,   5),
     (12, 8, 11, 'Suluboya İstanbul silueti',      'İmzalı, 35x50 cm, paspartulu.',                                   900,  50, 'aktif', 3, NULL,   -2,   6),
     (13, 5, 14, 'Döküm tencere seti',             'Üç parça, az kullanılmış.',                                      1800,  50, 'aktif', 3, NULL,   -1,   7),
-    -- Onay bekleyenler
     (14, 9,  6, 'Mekanik klavye',                 'Kahverengi switch, Türkçe Q, kutulu.',                           1100,  50, 'beklemede', NULL, NULL, -0.5, 7),
     (15, 10, 10, 'Zeki Müren plak koleksiyonu',   'Toplam 12 adet 45''lik, listesi istenirse gönderilir.',          2000, 100, 'beklemede', NULL, NULL, -0.2, 9),
-    -- Reddedilen
     (16, 9, 12, 'Eski sikke, kazıdan çıkma',      'Tarlada bulundu.',                                               5000, 500, 'reddedildi', 2,
          'Kültür varlığı niteliğindeki eserler sitede satılamaz.', -6, 4)
   ) AS v (sira, satici, kategori, baslik, aciklama, fiyat, artis, durum, moderator, red, acilis, bitis)
@@ -73,8 +64,6 @@ SELECT v.satici, v.kategori, v.baslik, v.aciklama, v.fiyat, v.artis, v.durum, v.
 INSERT INTO ilan_gorselleri (ilan_id, sira_no, dosya_yolu)
 SELECT ilan_id, 1, '/img/ornek/ilan-' || ilan_id || '.webp' FROM ilanlar;
 
--- Geçmiş tarihli teklifler: teklif_ver süresi dolmuş ilanı reddettiği için doğrudan eklenir.
--- saat: mezat bitişinden kaç saat önce verildiği
 INSERT INTO teklifler (ilan_id, kullanici_id, tutar, teklif_tarihi)
 SELECT v.ilan, v.kullanici, v.tutar, i.bitis_tarihi - v.saat * interval '1 hour'
   FROM (VALUES
@@ -85,7 +74,6 @@ SELECT v.ilan, v.kullanici, v.tutar, i.bitis_tarihi - v.saat * interval '1 hour'
     (5, 4,  600,  50), (5, 6,  640, 20),
     (6, 5, 4000,  60), (6, 9, 4400, 30), (6, 5, 4800, 3),
     (7, 7, 5000, 140), (7, 8, 5250, 100), (7, 4, 5500, 50), (7, 7, 6000, 10)
-    -- 8 numaralı ilana teklif gelmedi
   ) AS v (ilan, kullanici, tutar, saat)
   JOIN ilanlar i ON i.ilan_id = v.ilan
  ORDER BY v.ilan, v.tutar;
@@ -98,10 +86,8 @@ BEGIN
 END;
 $$;
 
--- Prosedür satış tarihine şu anı yazar; örnek satışlar mezatların bittiği güne taşınır.
 UPDATE satislar s SET satis_tarihi = i.bitis_tarihi FROM ilanlar i WHERE i.ilan_id = s.ilan_id;
 
--- Süren mezatlara teklifler
 DO $$
 DECLARE
     v_id integer;
